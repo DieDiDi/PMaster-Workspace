@@ -1,0 +1,57 @@
+{
+  "name": "pmaster-workspace",
+  "version": "0.1.0",
+  "productName": "PMaster Workspace",
+  "description": "A local project launcher for macOS and Windows",
+  "author": "PMaster Workspace contributors",
+  "license": "MIT",
+  "main": "src/main.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/workspace.test.cjs",
+    "smoke": "electron . --smoke",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "org.pmaster.workspace",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "LICENSE",
+      "assets/*"
+    ],
+    "npmRebuild": false,
+    "artifactName": "PMaster-Workspace-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools",
+      "minimumSystemVersion": "13.0",
+      "identity": "-",
+      "notarize": false
+    },
+    "win": {
+      "target": [
+        "zip"
+      ],
+      "executableName": "PMaster-Workspace",
+      "signExecutable": false
+    }
+  },
+  "overrides": {
+    "minimatch@10": "11.0.1",
+    "minimatch@9": "11.0.1"
+  }
+}

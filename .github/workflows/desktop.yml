@@ -1,0 +1,68 @@
+name: Desktop builds
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS Apple Silicon
+            runner: macos-15
+            platform: mac
+            arch: arm64
+          - label: macOS Intel
+            runner: macos-15-intel
+            platform: mac
+            arch: x64
+          - label: Windows x64
+            runner: windows-2025
+            platform: win
+            arch: x64
+          - label: Windows ARM64
+            runner: windows-11-arm
+            platform: win
+            arch: arm64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run smoke
+      - run: npm run dist:${{ matrix.platform }} -- --${{ matrix.arch }}
+      - name: Run the released macOS app
+        if: matrix.platform == 'mac'
+        shell: bash
+        run: |
+          archive=$(find dist -maxdepth 1 -name '*.zip' -print -quit)
+          ditto -x -k "$archive" "$RUNNER_TEMP/pmaster-release"
+          node test/package-launch.cjs "$RUNNER_TEMP/pmaster-release/PMaster Workspace.app/Contents/MacOS/PMaster Workspace"
+      - name: Run the released Windows app
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem dist -Filter '*.zip' | Select-Object -First 1
+          $release = Join-Path $env:RUNNER_TEMP 'pmaster-release'
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath $release
+          node test/package-launch.cjs (Join-Path $release 'PMaster-Workspace.exe')
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PMaster-Workspace-${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist/*.zip
+          compression-level: 0
+          if-no-files-found: error

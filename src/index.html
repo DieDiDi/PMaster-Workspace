@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>PMaster Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="renderer.mjs"></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="工作区导航">
+    <div class="brand">
+      <img src="../assets/icon.png" width="34" height="34" alt="">
+      <div><strong>PMaster</strong><span>Workspace</span></div>
+    </div>
+    <nav id="navigation" aria-label="项目视图"></nav>
+    <div class="sidebar-heading">
+      <span>分类</span>
+      <button id="sidebar-add" class="icon-button" type="button" aria-label="新建分类" title="新建分类"></button>
+    </div>
+    <nav id="category-tree" aria-label="项目分类"></nav>
+    <details class="data-menu">
+      <summary id="data-menu-label">项目库</summary>
+      <div class="data-menu-options">
+        <button type="button" data-import="legacy">导入原 PMaster 数据</button>
+        <button type="button" data-import="backup">导入项目库…</button>
+        <button type="button" id="export">导出项目库…</button>
+      </div>
+    </details>
+  </aside>
+
+  <div class="app-content">
+    <header class="toolbar">
+      <div class="toolbar-location">
+        <button id="toggle-sidebar" class="icon-button" type="button" aria-label="切换侧栏" title="切换侧栏" aria-expanded="true"></button>
+        <nav id="breadcrumbs" aria-label="当前位置"></nav>
+      </div>
+      <div class="toolbar-actions">
+        <label class="search" for="search">
+          <span id="search-icon" aria-hidden="true"></span>
+          <input type="search" id="search" placeholder="搜索项目" autocomplete="off">
+          <kbd id="search-shortcut"></kbd>
+        </label>
+        <button id="add-project" class="button primary" type="button">添加项目</button>
+        <button id="toggle-inspector" class="icon-button" type="button" aria-label="切换项目详情" title="切换项目详情" aria-expanded="false"></button>
+      </div>
+    </header>
+    <div class="content-layout">
+      <main id="workspace" class="workspace">
+        <div id="workspace-body" class="workspace-body"></div>
+      </main>
+      <aside id="inspector" class="inspector" aria-label="项目详情" hidden></aside>
+    </div>
+  </div>
+
+  <dialog id="editor" aria-labelledby="dialog-title"></dialog>
+  <div id="context-menu" class="context-menu" role="menu" popover="manual"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
